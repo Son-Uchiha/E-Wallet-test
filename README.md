@@ -20,11 +20,11 @@
 
 ## ✨ Tính năng chính (Features)
 
-*   📊 **Dashboard thống kê realtime**: Theo dõi tổng số dư, tổng thu và tổng chi ngay lập tức mỗi khi có biến động giao dịch.
-*   🏷️ **Quản lý danh mục (Categories)**: Tự do tạo các danh mục thu/chi (Ăn uống, Mua sắm, v.v.) và thiết lập hạn mức chi tiêu cho từng danh mục.
-*   📝 **Quản lý giao dịch (Transactions)**: Thêm, xóa và theo dõi chi tiết từng khoản tiền ra vào kèm theo ghi chú.
-*   📅 **Lọc dữ liệu theo tháng (Month Picker)**: Dễ dàng chuyển đổi giữa các tháng để xem lại lịch sử chi tiêu trong quá khứ.
-*   ⚠️ **Cảnh báo trực quan (Visual Alerts)**: Thanh Progress Bar tự động chuyển màu (Xanh/Vàng/Đỏ) cảnh báo bạn khi chi tiêu có nguy cơ vượt ngưỡng ngân sách.
+- 📊 **Dashboard thống kê realtime**: Theo dõi tổng số dư, tổng thu và tổng chi ngay lập tức mỗi khi có biến động giao dịch.
+- 🏷️ **Quản lý danh mục (Categories)**: Tự do tạo các danh mục thu/chi (Ăn uống, Mua sắm, v.v.) và thiết lập hạn mức chi tiêu cho từng danh mục.
+- 📝 **Quản lý giao dịch (Transactions)**: Thêm, xóa và theo dõi chi tiết từng khoản tiền ra vào kèm theo ghi chú.
+- 📅 **Lọc dữ liệu theo tháng (Month Picker)**: Dễ dàng chuyển đổi giữa các tháng để xem lại lịch sử chi tiêu trong quá khứ.
+- ⚠️ **Cảnh báo trực quan (Visual Alerts)**: Thanh Progress Bar tự động chuyển màu (Xanh/Vàng/Đỏ) cảnh báo bạn khi chi tiêu có nguy cơ vượt ngưỡng ngân sách.
 
 ---
 
@@ -32,11 +32,11 @@
 
 Dự án được xây dựng hoàn toàn dựa trên nền tảng Frontend hiện đại, chú trọng vào hiệu năng và kiến trúc chuẩn:
 
-*   **Frontend Library**: ReactJS (Sử dụng JSX, Functional Components & Hooks).
-*   **Build Tool**: Vite (Cực kỳ nhanh và tối ưu).
-*   **Styling**: Tailwind CSS (Utility-first framework giúp phát triển UI thần tốc).
-*   **State Management**: React Context API (Quản lý state toàn cục tối giản, **KHÔNG** dùng Redux, **KHÔNG** dùng React Router).
-*   **Database**: Browser LocalStorage (Dữ liệu được lưu persist trực tiếp trên máy client).
+- **Frontend Library**: ReactJS (Sử dụng JSX, Functional Components & Hooks).
+- **Build Tool**: Vite (Cực kỳ nhanh và tối ưu).
+- **Styling**: Tailwind CSS (Utility-first framework giúp phát triển UI thần tốc).
+- **State Management**: React Context API (Quản lý state toàn cục tối giản, **KHÔNG** dùng Redux, **KHÔNG** dùng React Router).
+- **Database**: Browser LocalStorage (Dữ liệu được lưu persist trực tiếp trên máy client).
 
 ---
 
@@ -45,20 +45,24 @@ Dự án được xây dựng hoàn toàn dựa trên nền tảng Frontend hi�
 Để chạy dự án này trên máy local của bạn, hãy làm theo các bước dưới đây:
 
 **Bước 1:** Clone repository về máy
+
 ```bash
-git clone https://github.com/shawn-nguyen/e-wallet.git
+git clone https://github.com/Son-Uchiha/E-Wallet-test
 cd e-wallet
 ```
 
 **Bước 2:** Cài đặt các thư viện cần thiết (Dependencies)
+
 ```bash
 npm install
 ```
 
 **Bước 3:** Khởi chạy Development Server
+
 ```bash
 npm run dev
 ```
+
 Sau khi chạy lệnh trên, ứng dụng sẽ hoạt động tại địa chỉ: `http://localhost:5174` (hoặc port tương ứng mà Vite hiển thị). Mở đường link này trên trình duyệt và trải nghiệm!
 
 ---
@@ -81,7 +85,7 @@ Dự án được tổ chức theo kiến trúc modular, giúp code dễ đọc,
  ┃ ┃ ┣ 📜 TransactionForm.jsx
  ┃ ┃ ┗ 📜 TransactionList.jsx
  ┃ ┣ 📂 context             # Chứa Global State Logic
- ┃ ┃ ┗ 📜 FinanceContext.jsx 
+ ┃ ┃ ┗ 📜 FinanceContext.jsx
  ┃ ┣ 📂 utils               # Các hàm tiện ích dùng chung
  ┃ ┃ ┗ 📜 storage.js        # Logic xử lý đọc/ghi LocalStorage
  ┃ ┣ 📜 App.jsx             # Component gốc lắp ráp toàn bộ trang
