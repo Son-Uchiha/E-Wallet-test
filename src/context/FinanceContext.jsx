@@ -180,15 +180,19 @@ export const FinanceProvider = ({ children }) => {
 
   const deleteCategory = useCallback(
     (id) => {
-      const hasTransactions = transactions.some((t) => t.categoryId === id);
-      if (hasTransactions) {
-        return { success: false, message: "Không thể xóa danh mục đang có giao dịch liên quan." };
-      }
+      // Cascade delete: Xóa danh mục và tất cả giao dịch liên quan
       setCategories((prev) => prev.filter((c) => c.id !== id));
+      setTransactions((prev) => prev.filter((t) => t.categoryId !== id));
       return { success: true };
     },
-    [transactions]
+    []
   );
+
+  const clearCategoryMonthData = useCallback((categoryId, monthKey) => {
+    setTransactions((prev) => 
+      prev.filter((t) => !(t.categoryId === categoryId && getMonthKey(t.date) === monthKey))
+    );
+  }, []);
 
   const setBudgetTotal = useCallback((amount) => {
     setBudgetTotalState(Math.abs(Number(amount)) || 0);
@@ -237,6 +241,7 @@ export const FinanceProvider = ({ children }) => {
       addCategory,
       updateCategory,
       deleteCategory,
+      clearCategoryMonthData,
       setSelectedMonth,
       setBudgetTotal,
       getMonthSpending,
@@ -258,6 +263,7 @@ export const FinanceProvider = ({ children }) => {
       addCategory,
       updateCategory,
       deleteCategory,
+      clearCategoryMonthData,
       getMonthSpending,
       getMonthIncome,
     ]

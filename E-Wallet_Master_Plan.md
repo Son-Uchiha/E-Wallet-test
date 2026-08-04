@@ -25,7 +25,8 @@ Anh chia dự án này thành 6 Phase (Giai đoạn). Hãy làm xong và test k�
   - Viết `useEffect` để mỗi khi State thay đổi -> tự động save xuống LocalStorage.
 
 - **Phase 4: Quản lý Danh mục (Categories)**
-  - Viết hàm `addCategory`, `updateCategory`, `deleteCategory` trong Context.
+  - Viết hàm `addCategory`, `updateCategory`, `deleteCategory` và `clearCategoryMonthData` trong Context.
+  - **[Smart Logic]**: Khi xóa danh mục, nếu đang có chi tiêu thì chỉ reset về 0đ (xóa giao dịch tháng hiện tại). Nếu đã là 0đ thì xóa vĩnh viễn (Cascade delete toàn bộ lịch sử).
   - Ghép logic vào giao diện `CategoryForm` và `CategoryList`.
 
 - **Phase 5: Quản lý Giao dịch (Transactions) & Số dư**

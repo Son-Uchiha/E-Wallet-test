@@ -73,30 +73,33 @@ Luồng thao tác quan trọng nhất của hệ thống.
 
 ## 4. WORKFLOWS (SƠ ĐỒ LUỒNG SỰ KIỆN XỬ LÝ DỮ LIỆU)
 
-### Flow 1: Khi Người dùng bấm "Xóa" một Danh mục
-Là BA, phải lường trước tình huống rủi ro mất dữ liệu.
+### Flow 1: Khi Người dùng bấm "Xóa" một Danh mục (Smart Delete)
+Là BA, phải lường trước tình huống rủi ro mất dữ liệu, đồng thời đảm bảo UX tiện lợi nhất.
 
 ```ascii
-[Bấm xóa Category A] 
+[Bấm nút Xóa danh mục] 
        │
        ▼
-(Hệ thống Check) ➔ Trong DB có Transaction nào mang categoryId = "A" không?
+(Hệ thống Check) ➔ Danh mục này có đang phát sinh chi tiêu (> 0đ) trong tháng hiện tại không?
        │
-       ├─────────► (CÓ) ➔ Bật Popup lỗi: "Bạn phải xóa các giao dịch thuộc danh mục này trước!" ➔ HỦY XÓA.
+       ├─────────► (CÓ) ➔ Bật Popup Confirm 1: "Làm mới danh mục (Tháng này)?"
+       │                    │
+       │                    ├─► (ĐỒNG Ý) ➔ Xóa các giao dịch của tháng này ➔ Danh mục về 0đ.
+       │                    └─► (HỦY) ➔ KHÔNG XÓA.
        │
        ▼
-   (KHÔNG) 
+   (KHÔNG - Danh mục đang 0đ) 
        │
        ▼
-Bật Popup Confirm: "Bạn chắc chắn muốn xóa danh mục này?"
+Bật Popup Confirm 2: "Xóa vĩnh viễn danh mục (Bao gồm lịch sử cũ)?"
        │
-       ├─────────► (HỦY) ➔ HỦY XÓA.
+       ├─────────► (HỦY) ➔ KHÔNG XÓA.
        │
        ▼
    (ĐỒNG Ý)
        │
        ▼
-Xóa khỏi Context ➔ Ghi đè xuống LocalStorage ➔ Ẩn danh mục khỏi màn hình.
+Xóa Danh mục + (Cascade Delete) Xóa mọi giao dịch cũ ➔ Cập nhật LocalStorage ➔ Ẩn khỏi màn hình.
 ```
 
 ### Flow 2: Luồng Sinh Data (Lifecycle của một Transaction)

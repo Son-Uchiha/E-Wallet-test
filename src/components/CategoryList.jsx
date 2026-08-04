@@ -8,7 +8,7 @@ const formatCurrency = (amount) => {
 };
 
 const CategoryList = () => {
-  const { categories, categorySpending, addCategory, updateCategory, deleteCategory } =
+  const { categories, categorySpending, selectedMonth, addCategory, updateCategory, deleteCategory, clearCategoryMonthData } =
     useFinance();
   const [editingId, setEditingId] = useState(null);
   const [showAddForm, setShowAddForm] = useState(false);
@@ -27,14 +27,26 @@ const CategoryList = () => {
 
   const handleDelete = () => {
     if (!deleteTarget) return;
-    const result = deleteCategory(deleteTarget);
-    if (result.success) {
-      setDeleteTarget(null);
-      setDeleteError("");
+    
+    const spent = categorySpending[deleteTarget] || 0;
+    
+    if (spent > 0) {
+      // Chỉ xóa giao dịch của tháng này
+      clearCategoryMonthData(deleteTarget, selectedMonth);
     } else {
-      setDeleteError(result.message);
+      // Xóa vĩnh viễn danh mục
+      deleteCategory(deleteTarget);
     }
+    
+    setDeleteTarget(null);
+    setDeleteError("");
   };
+
+  const targetSpent = deleteTarget ? (categorySpending[deleteTarget] || 0) : 0;
+  const [year, month] = selectedMonth.split("-");
+  const modalMessage = targetSpent > 0 
+    ? `Hành động này sẽ xóa sạch các giao dịch của danh mục này trong tháng ${month}/${year}. Trạng thái sẽ trở về 0đ. Bạn có tiếp tục không?`
+    : "Danh mục này đang trống. Việc xóa sẽ LOẠI BỎ HOÀN TOÀN danh mục này và lịch sử cũ (nếu có). Bạn chắc chắn chứ?";
 
   return (
     <div className="card-premium p-6 sm:p-8">
@@ -179,11 +191,8 @@ const CategoryList = () => {
 
       <ConfirmModal
         isOpen={!!deleteTarget}
-        title="Xóa danh mục"
-        message={
-          deleteError ||
-          "Tất cả thông tin về danh mục này sẽ bị xóa. Bạn có chắc chắn không?"
-        }
+        title={targetSpent > 0 ? "Làm mới danh mục (Tháng này)" : "Xóa vĩnh viễn danh mục"}
+        message={modalMessage}
         onConfirm={handleDelete}
         onCancel={() => {
           setDeleteTarget(null);
