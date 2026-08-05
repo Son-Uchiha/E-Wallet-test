@@ -29,7 +29,7 @@ const Dashboard = () => {
   return (
     <div className=" w-full flex-1 flex flex-col justify-between">
       {/* Hero Balance Card */}
-      <div className="relative overflow-hidden rounded-[2rem] bg-linear-to-br from-primary via-primary to-primary-deep p-8 shadow-[0_20px_40px_-15px_rgba(79,70,229,0.4)]">
+      <div className="relative overflow-hidden rounded-4xl bg-linear-to-br from-primary via-primary to-primary-deep p-8 shadow-[0_20px_40px_-15px_rgba(79,70,229,0.4)]">
         {/* Decorative glass shapes */}
         <div className="absolute -top-12 -right-12 w-56 h-56 bg-white/10 rounded-full blur-2xl" />
         <div className="absolute -bottom-10 -left-10 w-40 h-40 bg-white/5 rounded-full blur-xl" />
