@@ -1,6 +1,8 @@
 <div align="center">
   <h1>💳 E-Wallet - Quản Lý Chi Tiêu Cá Nhân</h1>
-  <p><i>Một giải pháp tối giản, nhanh chóng và bảo mật để kiểm soát tài chính cá nhân của bạn.</i></p>
+  <p><i>Một giải pháp tối giản, trực quan và chạy hoàn toàn trên trình duyệt để kiểm soát tài chính cá nhân.</i></p>
+
+  <p><strong>🔗 Trải nghiệm ngay (Live Demo): <a href="https://son-uchiha.github.io/E-Wallet-test/" target="_blank">https://son-uchiha.github.io/E-Wallet-test/</a></strong></p>
   
   <!-- Badges -->
   <p>
@@ -14,35 +16,40 @@
 
 ## 📌 Giới thiệu dự án
 
-**E-Wallet** là một ứng dụng Single Page Application (SPA) được thiết kế đặc biệt giúp người dùng ghi chép và theo dõi thu chi hàng ngày một cách trực quan. Với triết lý "Local-First", mọi dữ liệu của bạn đều được lưu trữ an toàn ngay trên trình duyệt mà không cần phải đăng ký tài khoản hay lo lắng về quyền riêng tư. Hệ thống tích hợp các công cụ cảnh báo ngân sách thông minh giúp bạn không bao giờ tiêu xài quá tay.
+**E-Wallet** là một ứng dụng Single Page Application (SPA) giúp người dùng ghi chép, phân loại và theo dõi thu chi hàng tháng một cách trực quan. 
+Dự án được thiết kế theo triết lý **"Local-First"**, nghĩa là toàn bộ dữ liệu của bạn được lưu trữ an toàn ngay trên trình duyệt (LocalStorage). Không cần đăng nhập, không rò rỉ dữ liệu, bạn có thể sử dụng ngay lập tức.
+
+Ứng dụng đặc biệt phù hợp cho những ai muốn một công cụ nhẹ, chạy nhanh, giao diện đẹp mắt (có hiệu ứng kính mờ glassmorphism và gradient) mà không tốn tài nguyên.
 
 ---
 
 ## ✨ Tính năng chính (Features)
 
-- 📊 **Dashboard thống kê realtime**: Theo dõi tổng số dư, tổng thu và tổng chi ngay lập tức mỗi khi có biến động giao dịch.
-- 🏷️ **Quản lý danh mục (Categories)**: Tự do tạo các danh mục thu/chi (Ăn uống, Mua sắm, v.v.) và thiết lập hạn mức chi tiêu cho từng danh mục.
-- 📝 **Quản lý giao dịch (Transactions)**: Thêm, xóa và theo dõi chi tiết từng khoản tiền ra vào kèm theo ghi chú.
-- 📅 **Lọc dữ liệu theo tháng (Month Picker)**: Dễ dàng chuyển đổi giữa các tháng để xem lại lịch sử chi tiêu trong quá khứ.
-- ⚠️ **Cảnh báo trực quan (Visual Alerts)**: Thanh Progress Bar tự động chuyển màu (Xanh/Vàng/Đỏ) cảnh báo bạn khi chi tiêu có nguy cơ vượt ngưỡng ngân sách.
+- 📊 **Dashboard Tổng Quan**: Theo dõi số dư hiện tại, tổng thu, tổng chi và tiến độ ngân sách tháng thông qua giao diện thẻ (cards) cực kỳ trực quan.
+- 🎯 **Quản lý Ngân Sách (Budgeting)**: Đặt ngân sách chi tiêu trong tháng. Thanh tiến trình (Progress Bar) sẽ tự động đổi màu cảnh báo (Xanh -> Vàng -> Đỏ) khi bạn tiêu gần hết tiền.
+- 🏷️ **Quản lý Danh mục (Categories)**: Tạo các danh mục thu/chi (Ăn uống, Tiền nhà, Mua sắm...). Mỗi danh mục có thể đặt một giới hạn chi tiêu (Limit) riêng.
+- 📝 **Theo dõi Giao dịch (Transactions)**: Thêm giao dịch Thu nhập (+) hoặc Chi tiêu (-) cực kỳ dễ dàng, gán với danh mục và ngày giờ tùy chọn.
+- 📅 **Lọc Dữ liệu Theo Tháng**: Tích hợp bộ chọn tháng (Month Picker), cho phép xem báo cáo và lịch sử giao dịch của từng tháng riêng biệt.
+- 📈 **Bảng Báo cáo So sánh (Summary Table)**: Tự động so sánh số liệu chi tiêu/thu nhập của tháng hiện tại với tháng trước đó (hiển thị biến động tăng/giảm rõ ràng).
 
 ---
 
-## 🛠️ Tech Stack
+## 🛠️ Công nghệ sử dụng (Tech Stack)
 
-Dự án được xây dựng hoàn toàn dựa trên nền tảng Frontend hiện đại, chú trọng vào hiệu năng và kiến trúc chuẩn:
+Dự án được xây dựng với kiến trúc chuẩn, tận dụng sức mạnh của React Hooks:
 
-- **Frontend Library**: ReactJS (Sử dụng JSX, Functional Components & Hooks).
-- **Build Tool**: Vite (Cực kỳ nhanh và tối ưu).
-- **Styling**: Tailwind CSS (Utility-first framework giúp phát triển UI thần tốc).
-- **State Management**: React Context API (Quản lý state toàn cục tối giản, **KHÔNG** dùng Redux, **KHÔNG** dùng React Router).
-- **Database**: Browser LocalStorage (Dữ liệu được lưu persist trực tiếp trên máy client).
+- **Frontend Library**: ReactJS (Sử dụng 100% Functional Components).
+- **Hooks Nâng Cao**: `useState`, `useEffect`, `useContext`, `useReducer`, `useMemo`.
+- **Build Tool**: Vite (Bundle cực nhanh, Hot Module Replacement mượt mà).
+- **Styling**: Tailwind CSS (Utility-first CSS, thiết kế giao diện nhanh chóng).
+- **State Management**: React Context API (`FinanceContext.jsx` kết hợp `useReducer` để quản lý luồng dữ liệu).
+- **Database**: Browser LocalStorage.
 
 ---
 
 ## 🚀 Hướng dẫn cài đặt (Installation & Usage)
 
-Để chạy dự án này trên máy local của bạn, hãy làm theo các bước dưới đây:
+Để chạy dự án này trên máy của bạn:
 
 **Bước 1:** Clone repository về máy
 
@@ -51,7 +58,7 @@ git clone https://github.com/Son-Uchiha/E-Wallet-test
 cd e-wallet
 ```
 
-**Bước 2:** Cài đặt các thư viện cần thiết (Dependencies)
+**Bước 2:** Cài đặt các thư viện cần thiết
 
 ```bash
 npm install
@@ -63,43 +70,53 @@ npm install
 npm run dev
 ```
 
-Sau khi chạy lệnh trên, ứng dụng sẽ hoạt động tại địa chỉ: `http://localhost:5174` (hoặc port tương ứng mà Vite hiển thị). Mở đường link này trên trình duyệt và trải nghiệm!
+Sau khi chạy lệnh, ứng dụng sẽ hoạt động tại địa chỉ: `http://localhost:5173` (hoặc cổng mà Vite cấp).
+
+**Bước 4 (Tùy chọn):** Build sản phẩm
+
+```bash
+npm run build
+```
 
 ---
 
 ## 📂 Cấu trúc thư mục (Folder Structure)
 
-Dự án được tổ chức theo kiến trúc modular, giúp code dễ đọc, dễ bảo trì và mở rộng:
+Dự án được chia module logic, tách biệt giao diện, dữ liệu và các thành phần dùng chung:
 
 ```ascii
 📦 e-wallet
  ┣ 📂 src
- ┃ ┣ 📂 components          # Chứa các UI Components có thể tái sử dụng
- ┃ ┃ ┣ 📜 CategoryForm.jsx
- ┃ ┃ ┣ 📜 CategoryList.jsx
- ┃ ┃ ┣ 📜 ConfirmModal.jsx
- ┃ ┃ ┣ 📜 Dashboard.jsx
- ┃ ┃ ┣ 📜 Header.jsx
- ┃ ┃ ┣ 📜 MonthPicker.jsx
- ┃ ┃ ┣ 📜 SummaryTable.jsx
- ┃ ┃ ┣ 📜 TransactionForm.jsx
- ┃ ┃ ┗ 📜 TransactionList.jsx
- ┃ ┣ 📂 context             # Chứa Global State Logic
- ┃ ┃ ┗ 📜 FinanceContext.jsx
- ┃ ┣ 📂 utils               # Các hàm tiện ích dùng chung
- ┃ ┃ ┗ 📜 storage.js        # Logic xử lý đọc/ghi LocalStorage
- ┃ ┣ 📜 App.jsx             # Component gốc lắp ráp toàn bộ trang
- ┃ ┣ 📜 index.css           # Cấu hình Tailwind và Global CSS
- ┃ ┗ 📜 main.jsx            # Entry point khởi tạo React DOM
- ┣ 📜 package.json          # File cấu hình project và dependencies
- ┣ 📜 tailwind.config.js    # Tùy chỉnh theme của Tailwind (Nếu có)
- ┣ 📜 vite.config.js        # Cấu hình Vite bundler
- ┗ 📜 README.md
+ ┃ ┣ 📂 components               # Chứa các UI Components (Giao diện)
+ ┃ ┃ ┣ 📂 categories             # Components liên quan đến Danh mục
+ ┃ ┃ ┃ ┣ 📜 CategoryForm.jsx     # Form thêm/sửa danh mục
+ ┃ ┃ ┃ ┗ 📜 CategoryList.jsx     # Hiển thị danh sách danh mục & cảnh báo
+ ┃ ┃ ┣ 📂 layout                 # Cấu trúc khung trang chung
+ ┃ ┃ ┃ ┣ 📜 Dashboard.jsx        # Bảng điều khiển (Số dư, Tổng thu/chi)
+ ┃ ┃ ┃ ┗ 📜 Header.jsx           # Thanh điều hướng (Logo, Nút chọn tháng)
+ ┃ ┃ ┣ 📂 shared                 # Components dùng chung ở nhiều nơi
+ ┃ ┃ ┃ ┣ 📜 ConfirmModal.jsx     # Popup cảnh báo (Xác nhận xóa)
+ ┃ ┃ ┃ ┣ 📜 MonthPicker.jsx      # Bộ chuyển đổi chọn Tháng/Năm
+ ┃ ┃ ┃ ┗ 📜 SummaryTable.jsx     # Bảng báo cáo so sánh tháng này vs tháng trước
+ ┃ ┃ ┗ 📂 transactions           # Components liên quan đến Giao dịch
+ ┃ ┃   ┣ 📜 TransactionForm.jsx  # Form điền thu/chi mới
+ ┃ ┃   ┗ 📜 TransactionList.jsx  # Danh sách lịch sử giao dịch
+ ┃ ┣ 📂 context                  # Quản lý State toàn cục (Global State)
+ ┃ ┃ ┗ 📜 FinanceContext.jsx     # Tái tạo kho dữ liệu chung (Context + Reducer)
+ ┃ ┣ 📂 utils                    # Các hàm tiện ích (Utility functions)
+ ┃ ┃ ┗ 📜 storage.js             # Hàm tương tác với LocalStorage
+ ┃ ┣ 📜 App.jsx                  # Lắp ghép các Components thành lưới hoàn chỉnh
+ ┃ ┣ 📜 index.css                # File CSS nạp Tailwind & keyframes animation
+ ┃ ┗ 📜 main.jsx                 # Entry point khởi chạy React
+ ┣ 📜 package.json               # Cấu hình project & dependencies
+ ┣ 📜 tailwind.config.js         # Tùy chỉnh màu sắc, theme cho Tailwind
+ ┣ 📜 vite.config.js             # Cấu hình Vite
+ ┗ 📜 README.md                  # Tài liệu giới thiệu (File bạn đang đọc)
 ```
 
 ---
 
 <div align="center">
-  <p>Được phát triển với ❤️ bởi</p>
+  <p>Được thiết kế và làm mới để thân thiện hơn với người bắt đầu học React</p>
   <h3>Shawn Nguyen - Học viện Công nghệ Bưu chính Viễn thông (PTIT)</h3>
 </div>
