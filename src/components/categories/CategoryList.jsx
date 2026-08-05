@@ -1,14 +1,14 @@
 import { useState } from "react";
-import { useFinance } from "../context/FinanceContext";
+import { useFinance } from "../../context/FinanceContext";
 import CategoryForm from "./CategoryForm";
-import ConfirmModal from "./ConfirmModal";
+import ConfirmModal from "../shared/ConfirmModal";
 
 const formatCurrency = (amount) => {
   return new Intl.NumberFormat("vi-VN").format(amount) + "₫";
 };
 
 const CategoryList = () => {
-  const { categories, categorySpending, selectedMonth, addCategory, updateCategory, deleteCategory, clearCategoryMonthData } =
+  const { categories, categorySpending, selectedMonth, addCategory, updateCategory, deleteCategory, clearCategoryMonthData, filteredTransactions } =
     useFinance();
   const [editingId, setEditingId] = useState(null);
   const [showAddForm, setShowAddForm] = useState(false);
@@ -28,13 +28,13 @@ const CategoryList = () => {
   const handleDelete = () => {
     if (!deleteTarget) return;
     
-    const spent = categorySpending[deleteTarget] || 0;
+    const hasTransactionsThisMonth = filteredTransactions.some(t => t.categoryId === deleteTarget);
     
-    if (spent > 0) {
-      // Chỉ xóa giao dịch của tháng này
+    if (hasTransactionsThisMonth) {
+      // Chỉ xóa giao dịch của tháng này (kể cả Thu hay Chi)
       clearCategoryMonthData(deleteTarget, selectedMonth);
     } else {
-      // Xóa vĩnh viễn danh mục
+      // Xóa vĩnh viễn / Ẩn danh mục
       deleteCategory(deleteTarget);
     }
     
@@ -42,14 +42,16 @@ const CategoryList = () => {
     setDeleteError("");
   };
 
-  const targetSpent = deleteTarget ? (categorySpending[deleteTarget] || 0) : 0;
+  const hasTransactionsThisMonthForMessage = deleteTarget 
+    ? filteredTransactions.some(t => t.categoryId === deleteTarget) 
+    : false;
   const [year, month] = selectedMonth.split("-");
-  const modalMessage = targetSpent > 0 
+  const modalMessage = hasTransactionsThisMonthForMessage 
     ? `Hành động này sẽ xóa sạch các giao dịch của danh mục này trong tháng ${month}/${year}. Trạng thái sẽ trở về 0đ. Bạn có tiếp tục không?`
-    : "Danh mục này đang trống. Việc xóa sẽ LOẠI BỎ HOÀN TOÀN danh mục này và lịch sử cũ (nếu có). Bạn chắc chắn chứ?";
+    : "Danh mục này sẽ bị ẩn khỏi tháng hiện tại, nhưng lịch sử chi tiêu ở các tháng trước (nếu có) vẫn được giữ nguyên. Bạn chắc chắn chứ?";
 
   return (
-    <div className="card-premium p-6 sm:p-8">
+    <div className="card-premium p-6 sm:p-8 w-full flex-1 flex flex-col">
       <div className="flex items-center justify-between mb-6">
         <h2 className="text-xl font-extrabold text-text flex items-center gap-3 tracking-tight">
           <div className="w-10 h-10 rounded-xl bg-primary-bg flex items-center justify-center">
@@ -82,8 +84,10 @@ const CategoryList = () => {
       )}
 
       {/* Category Items */}
-      <div className="space-y-4 max-h-[440px] overflow-y-auto pr-2">
-        {categories.map((cat) => {
+      <div className="space-y-4 flex-1 overflow-y-auto pr-2 min-h-[200px] max-h-[360px]">
+        {categories
+          .filter((cat) => !cat.isArchived || filteredTransactions.some(t => t.categoryId === cat.id))
+          .map((cat) => {
           const spent = categorySpending[cat.id] || 0;
           const isOverLimit = cat.limit > 0 && spent > cat.limit;
           const isNearLimit = cat.limit > 0 && spent > cat.limit * 0.8 && !isOverLimit;
@@ -191,7 +195,7 @@ const CategoryList = () => {
 
       <ConfirmModal
         isOpen={!!deleteTarget}
-        title={targetSpent > 0 ? "Làm mới danh mục (Tháng này)" : "Xóa vĩnh viễn danh mục"}
+        title={hasTransactionsThisMonthForMessage ? "Làm mới danh mục (Tháng này)" : "Ẩn/Xóa danh mục"}
         message={modalMessage}
         onConfirm={handleDelete}
         onCancel={() => {

@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { useFinance } from "../context/FinanceContext";
-import ConfirmModal from "./ConfirmModal";
+import { useFinance } from "../../context/FinanceContext";
+import ConfirmModal from "../shared/ConfirmModal";
 
 const formatCurrency = (amount) => {
   return new Intl.NumberFormat("vi-VN").format(amount) + "₫";
@@ -48,7 +48,7 @@ const TransactionList = () => {
   }
 
   return (
-    <div className="card-premium p-6 sm:p-8">
+    <div className="card-premium p-6 sm:p-8 w-full flex-1 flex flex-col">
       <div className="flex items-center justify-between mb-6">
         <h2 className="text-xl font-extrabold text-text flex items-center gap-3 tracking-tight">
           <div className="w-10 h-10 rounded-xl bg-primary-bg flex items-center justify-center">
@@ -63,7 +63,7 @@ const TransactionList = () => {
         </span>
       </div>
 
-      <div className="space-y-2 max-h-[500px] overflow-y-auto pr-2">
+      <div className="space-y-2 flex-1 overflow-y-auto pr-2 min-h-[200px] max-h-[360px]">
         {filteredTransactions.map((tx) => (
           <div
             key={tx.id}

@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { useFinance, getPreviousMonth } from "../context/FinanceContext";
+import { useFinance, getPreviousMonth } from "../../context/FinanceContext";
 
 const formatCurrency = (amount) => {
   return new Intl.NumberFormat("vi-VN").format(amount) + "₫";

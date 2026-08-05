@@ -80,7 +80,7 @@ Là BA, phải lường trước tình huống rủi ro mất dữ liệu, đồ
 [Bấm nút Xóa danh mục] 
        │
        ▼
-(Hệ thống Check) ➔ Danh mục này có đang phát sinh chi tiêu (> 0đ) trong tháng hiện tại không?
+(Hệ thống Check) ➔ Danh mục này có đang phát sinh giao dịch trong tháng hiện tại không?
        │
        ├─────────► (CÓ) ➔ Bật Popup Confirm 1: "Làm mới danh mục (Tháng này)?"
        │                    │
@@ -88,18 +88,24 @@ Là BA, phải lường trước tình huống rủi ro mất dữ liệu, đồ
        │                    └─► (HỦY) ➔ KHÔNG XÓA.
        │
        ▼
-   (KHÔNG - Danh mục đang 0đ) 
+   (KHÔNG - Danh mục đang 0đ trong tháng này) 
        │
        ▼
-Bật Popup Confirm 2: "Xóa vĩnh viễn danh mục (Bao gồm lịch sử cũ)?"
+(Hệ thống Check 2) ➔ Danh mục này có từng phát sinh giao dịch ở các tháng cũ không?
        │
-       ├─────────► (HỦY) ➔ KHÔNG XÓA.
+       ├─────────► (CÓ - Đã có lịch sử) ➔ Bật Popup Confirm 2: "Ẩn danh mục khỏi tháng này?"
+       │                                  │
+       │                                  ├─► (ĐỒNG Ý) ➔ Soft Delete (Ẩn danh mục). Giữ nguyên lịch sử cũ.
+       │                                  └─► (HỦY) ➔ KHÔNG XÓA.
        │
        ▼
-   (ĐỒNG Ý)
+   (KHÔNG - Hoàn toàn chưa từng có giao dịch)
        │
        ▼
-Xóa Danh mục + (Cascade Delete) Xóa mọi giao dịch cũ ➔ Cập nhật LocalStorage ➔ Ẩn khỏi màn hình.
+ Bật Popup Confirm 2: "Xóa vĩnh viễn danh mục?"
+       │
+       ├─► (ĐỒNG Ý) ➔ Hard Delete. Xóa sổ hoàn toàn khỏi hệ thống.
+       └─► (HỦY) ➔ KHÔNG XÓA.
 ```
 
 ### Flow 2: Luồng Sinh Data (Lifecycle của một Transaction)

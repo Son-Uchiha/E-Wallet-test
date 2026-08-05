@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useFinance } from "../context/FinanceContext";
+import { useFinance } from "../../context/FinanceContext";
 
 const TransactionForm = () => {
   const { categories, addTransaction } = useFinance();
@@ -60,7 +60,7 @@ const TransactionForm = () => {
   };
 
   return (
-    <div className="card-premium p-6 sm:p-8">
+    <div className="card-premium p-6 sm:p-8 w-full flex-1 flex flex-col justify-center">
       <h2 className="text-xl font-extrabold text-text mb-6 flex items-center gap-3 tracking-tight">
         <div className="w-10 h-10 rounded-xl bg-primary-bg flex items-center justify-center">
           <svg className="w-5 h-5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
@@ -97,44 +97,45 @@ const TransactionForm = () => {
           </button>
         </div>
 
-        {/* Amount */}
-        <div>
-          <label className="block text-sm font-bold text-text-secondary mb-2">Số tiền (₫)</label>
-          <input
-            type="number"
-            value={formData.amount}
-            onChange={(e) => handleChange("amount", e.target.value)}
-            placeholder="Nhập số tiền..."
-            min="0"
-            className={`w-full px-4 py-3.5 bg-surface-alt border rounded-2xl text-text font-bold placeholder:font-normal placeholder:text-text-dim focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary focus:bg-white transition-all ${
-              errors.amount ? "border-expense ring-4 ring-expense/10 bg-white" : "border-border/50"
-            }`}
-          />
-          {errors.amount && (
-            <p className="text-xs text-expense mt-1.5 font-semibold">{errors.amount}</p>
-          )}
-        </div>
+        {/* Amount & Category row */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          {/* Amount */}
+          <div>
+            <label className="block text-sm font-bold text-text-secondary mb-2">Số tiền (₫)</label>
+            <input
+              type="number"
+              value={formData.amount}
+              onChange={(e) => handleChange("amount", e.target.value)}
+              placeholder="Nhập số tiền..."
+              min="0"
+              className={`w-full px-4 py-3.5 bg-surface-alt border rounded-2xl text-text font-bold placeholder:font-normal placeholder:text-text-dim focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary focus:bg-white transition-all ${
+                errors.amount ? "border-expense ring-4 ring-expense/10 bg-white" : "border-border/50"
+              }`}
+            />
+            {errors.amount && <p className="text-xs text-expense mt-1.5 font-semibold">{errors.amount}</p>}
+          </div>
 
-        {/* Category */}
-        <div>
-          <label className="block text-sm font-bold text-text-secondary mb-2">Danh mục</label>
-          <select
-            value={formData.categoryId}
-            onChange={(e) => handleChange("categoryId", e.target.value)}
-            className={`w-full px-4 py-3.5 bg-surface-alt border rounded-2xl text-text font-semibold focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary focus:bg-white transition-all cursor-pointer appearance-none ${
-              errors.categoryId ? "border-expense ring-4 ring-expense/10 bg-white" : "border-border/50"
-            } ${!formData.categoryId ? "text-text-dim font-normal" : ""}`}
-          >
-            <option value="">Chọn danh mục...</option>
-            {categories.map((cat) => (
-              <option key={cat.id} value={cat.id}>
-                {cat.name}
-              </option>
-            ))}
-          </select>
-          {errors.categoryId && (
-            <p className="text-xs text-expense mt-1.5 font-semibold">{errors.categoryId}</p>
-          )}
+          {/* Category */}
+          <div>
+            <label className="block text-sm font-bold text-text-secondary mb-2">Danh mục</label>
+            <select
+              value={formData.categoryId}
+              onChange={(e) => handleChange("categoryId", e.target.value)}
+              className={`w-full px-4 py-3.5 bg-surface-alt border rounded-2xl text-text font-semibold focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary focus:bg-white transition-all cursor-pointer appearance-none ${
+                errors.categoryId ? "border-expense ring-4 ring-expense/10 bg-white" : "border-border/50"
+              } ${!formData.categoryId ? "text-text-dim font-normal" : ""}`}
+            >
+              <option value="">Chọn danh mục...</option>
+              {categories
+                .filter((cat) => !cat.isArchived)
+                .map((cat) => (
+                <option key={cat.id} value={cat.id}>
+                  {cat.name}
+                </option>
+              ))}
+            </select>
+            {errors.categoryId && <p className="text-xs text-expense mt-1.5 font-semibold">{errors.categoryId}</p>}
+          </div>
         </div>
 
         {/* Note & Date row */}
@@ -160,9 +161,7 @@ const TransactionForm = () => {
                 errors.date ? "border-expense ring-4 ring-expense/10 bg-white" : "border-border/50"
               }`}
             />
-            {errors.date && (
-              <p className="text-xs text-expense mt-1.5 font-semibold">{errors.date}</p>
-            )}
+            {errors.date && <p className="text-xs text-expense mt-1.5 font-semibold">{errors.date}</p>}
           </div>
         </div>
 

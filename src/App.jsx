@@ -1,9 +1,9 @@
-import Header from "./components/Header";
-import Dashboard from "./components/Dashboard";
-import TransactionForm from "./components/TransactionForm";
-import TransactionList from "./components/TransactionList";
-import CategoryList from "./components/CategoryList";
-import SummaryTable from "./components/SummaryTable";
+import Header from "./components/layout/Header";
+import Dashboard from "./components/layout/Dashboard";
+import TransactionForm from "./components/transactions/TransactionForm";
+import TransactionList from "./components/transactions/TransactionList";
+import CategoryList from "./components/categories/CategoryList";
+import SummaryTable from "./components/shared/SummaryTable";
 
 const App = () => {
   return (
@@ -11,19 +11,27 @@ const App = () => {
       <Header />
 
       <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
-        {/* Main Grid: 5/7 split but with more gap and softer flow */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          {/* Left Column — Dashboard + Form */}
-          <div className="lg:col-span-5 flex flex-col gap-8">
+        {/* Main Grid: Flat component structure using CSS Grid Rows */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+          
+          {/* Row 1: Overview & Input */}
+          <div className="lg:col-span-6 w-full flex flex-col">
             <Dashboard />
+          </div>
+          
+          <div className="lg:col-span-6 w-full flex flex-col">
             <TransactionForm />
           </div>
 
-          {/* Right Column — Categories + Transactions */}
-          <div className="lg:col-span-7 flex flex-col gap-8">
+          {/* Row 2: Lists */}
+          <div className="lg:col-span-6 w-full flex flex-col">
             <CategoryList />
+          </div>
+          
+          <div className="lg:col-span-6 w-full flex flex-col">
             <TransactionList />
           </div>
+          
         </div>
 
         {/* Summary Table — Full width */}
@@ -38,6 +46,6 @@ const App = () => {
       </footer>
     </div>
   );
-}
+};
 
 export default App;

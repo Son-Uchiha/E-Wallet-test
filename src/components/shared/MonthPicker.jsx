@@ -1,4 +1,4 @@
-import { useFinance } from "../context/FinanceContext";
+import { useFinance } from "../../context/FinanceContext";
 
 const MONTH_NAMES = [
   "Tháng 1", "Tháng 2", "Tháng 3", "Tháng 4",

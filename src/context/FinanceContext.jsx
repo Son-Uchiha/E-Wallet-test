@@ -66,23 +66,31 @@ const createSeedData = () => {
 };
 
 export const FinanceProvider = ({ children }) => {
-  const [categories, setCategories] = useState(() => {
-    const stored = loadFromStorage(STORAGE_KEYS.CATEGORIES, null);
-    if (stored) return stored;
-    const seed = createSeedData();
-    saveToStorage(STORAGE_KEYS.CATEGORIES, seed.categories);
-    saveToStorage(STORAGE_KEYS.TRANSACTIONS, seed.transactions);
-    saveToStorage(STORAGE_KEYS.BUDGET, seed.budget);
-    return seed.categories;
+  // Pure function to initialize data once
+  const [initialData] = useState(() => {
+    let cats = loadFromStorage(STORAGE_KEYS.CATEGORIES, null);
+    let trans = loadFromStorage(STORAGE_KEYS.TRANSACTIONS, null);
+    let bdg = loadFromStorage(STORAGE_KEYS.BUDGET, null);
+
+    // If no categories, assume first run and seed all data
+    if (!cats || cats.length === 0) {
+      const seed = createSeedData();
+      cats = seed.categories;
+      trans = seed.transactions;
+      bdg = seed.budget;
+    }
+
+    // Safe fallbacks if only some data is missing
+    return {
+      categories: cats,
+      transactions: trans || [],
+      budget: bdg || 8000000,
+    };
   });
 
-  const [transactions, setTransactions] = useState(() => {
-    return loadFromStorage(STORAGE_KEYS.TRANSACTIONS, []);
-  });
-
-  const [budgetTotal, setBudgetTotalState] = useState(() => {
-    return loadFromStorage(STORAGE_KEYS.BUDGET, 8000000);
-  });
+  const [categories, setCategories] = useState(initialData.categories);
+  const [transactions, setTransactions] = useState(initialData.transactions);
+  const [budgetTotal, setBudgetTotalState] = useState(initialData.budget);
 
   const [selectedMonth, setSelectedMonth] = useState(getCurrentMonth);
 
@@ -180,12 +188,19 @@ export const FinanceProvider = ({ children }) => {
 
   const deleteCategory = useCallback(
     (id) => {
-      // Cascade delete: Xóa danh mục và tất cả giao dịch liên quan
-      setCategories((prev) => prev.filter((c) => c.id !== id));
-      setTransactions((prev) => prev.filter((t) => t.categoryId !== id));
+      const hasHistory = transactions.some((t) => t.categoryId === id);
+      
+      setCategories((prev) => {
+        if (!hasHistory) {
+          // Xóa vĩnh viễn nếu chưa từng có giao dịch nào
+          return prev.filter((c) => c.id !== id);
+        }
+        // Soft delete (ẩn đi) nếu đã có lịch sử để giữ lại số liệu các tháng trước
+        return prev.map((c) => (c.id === id ? { ...c, isArchived: true } : c));
+      });
       return { success: true };
     },
-    []
+    [transactions]
   );
 
   const clearCategoryMonthData = useCallback((categoryId, monthKey) => {

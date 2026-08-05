@@ -26,7 +26,10 @@ Anh chia dự án này thành 6 Phase (Giai đoạn). Hãy làm xong và test k�
 
 - **Phase 4: Quản lý Danh mục (Categories)**
   - Viết hàm `addCategory`, `updateCategory`, `deleteCategory` và `clearCategoryMonthData` trong Context.
-  - **[Smart Logic]**: Khi xóa danh mục, nếu đang có chi tiêu thì chỉ reset về 0đ (xóa giao dịch tháng hiện tại). Nếu đã là 0đ thì xóa vĩnh viễn (Cascade delete toàn bộ lịch sử).
+  - **[Smart Logic]**: Khi xóa danh mục:
+    - Nếu danh mục có giao dịch trong tháng hiện tại: Chỉ xóa các giao dịch của tháng này (đưa về 0đ).
+    - Nếu danh mục đang trống (0đ) trong tháng này nhưng CÓ lịch sử ở tháng cũ: Thực hiện "Xóa mềm" (Soft delete / Archive) để ẩn khỏi UI nhưng vẫn bảo toàn số liệu cũ.
+    - Nếu danh mục hoàn toàn chưa từng có giao dịch nào: Xóa vĩnh viễn (Hard delete).
   - Ghép logic vào giao diện `CategoryForm` và `CategoryList`.
 
 - **Phase 5: Quản lý Giao dịch (Transactions) & Số dư**
@@ -110,7 +113,37 @@ Với **Context API**, em tạo ra một "Trạm thu phát sóng" ở trên cùn
 
 ---
 
-## 🎯 4. CHECKLIST HOÀN THÀNH TỪNG PHASE
+## 🗂️ 4. CẤU TRÚC THƯ MỤC COMPONENT (Component Structure)
+
+Để ứng dụng dễ bảo trì và mở rộng, chúng ta sẽ chia nhỏ giao diện thành các Component độc lập. Dưới đây là cấu trúc chi tiết cho thư mục `src/components/`:
+
+```text
+src/components/
+├── layout/
+│   ├── Header.jsx        # Thanh điều hướng trên cùng, chứa tiêu đề, chọn tháng (MonthPicker) và tổng quan số dư.
+│   └── Dashboard.jsx     # Layout chính bao bọc nội dung (chia cột cho form và danh sách).
+├── transactions/
+│   ├── TransactionForm.jsx # Form nhập liệu giao dịch mới (số tiền, loại, danh mục, ghi chú, ngày).
+│   ├── TransactionList.jsx # Danh sách hiển thị lịch sử giao dịch (có thể cuộn).
+│   └── TransactionItem.jsx # Một dòng giao dịch cụ thể (chứa icon, thông tin và nút xóa).
+├── categories/
+│   ├── CategoryForm.jsx  # Form tạo mới danh mục và cài đặt hạn mức (limit).
+│   ├── CategoryList.jsx  # Danh sách các danh mục.
+│   └── CategoryItem.jsx  # Từng danh mục hiển thị kèm thanh tiến trình (progress bar) thể hiện mức chi tiêu.
+└── shared/               # Các component dùng chung ở nhiều nơi
+    ├── MonthPicker.jsx   # Nút bấm tiến/lùi hoặc dropdown chọn tháng (nếu tách khỏi Header).
+    └── ProgressBar.jsx   # Thanh tiến trình dùng để báo động đỏ khi vượt hạn mức.
+```
+
+### Giải thích vai trò:
+- **`layout/`**: Định hình bộ khung (skeleton) của trang web. Chứa các thành phần cấu trúc lớn như Header và vùng hiển thị chính.
+- **`transactions/`**: Xử lý mọi thứ liên quan đến Dòng tiền. Component danh sách (`TransactionList`) sẽ render ra nhiều Component con (`TransactionItem`).
+- **`categories/`**: Xử lý phân loại chi tiêu và Ngân sách. Ở đây chứa logic hiển thị thanh cảnh báo (Progress Bar) khi người dùng tiêu lố tiền (vượt `limit`).
+- **`shared/`**: Những mảnh lego nhỏ được tái sử dụng lại nhiều lần ở nhiều nơi, giúp code sạch và không bị lặp lại (DRY - Don't Repeat Yourself).
+
+---
+
+## 🎯 5. CHECKLIST HOÀN THÀNH TỪNG PHASE
 
 Để biết mình đi đúng hướng, em hãy dùng bảng kiểm tra sau:
 
