@@ -39,10 +39,10 @@ Dự án được thiết kế theo triết lý **"Local-First"**, nghĩa là to
 Dự án được xây dựng với kiến trúc chuẩn, tận dụng sức mạnh của React Hooks:
 
 - **Frontend Library**: ReactJS (Sử dụng 100% Functional Components).
-- **Hooks Nâng Cao**: `useState`, `useEffect`, `useContext`, `useReducer`, `useMemo`.
+- **Hooks Nâng Cao**: `useState`, `useEffect`, `useContext`, `useMemo`, `useCallback`.
 - **Build Tool**: Vite (Bundle cực nhanh, Hot Module Replacement mượt mà).
 - **Styling**: Tailwind CSS (Utility-first CSS, thiết kế giao diện nhanh chóng).
-- **State Management**: React Context API (`FinanceContext.jsx` kết hợp `useReducer` để quản lý luồng dữ liệu).
+- **State Management**: React Context API (`FinanceContext.jsx` kết hợp `useState` và `useCallback` để quản lý luồng dữ liệu).
 - **Database**: Browser LocalStorage.
 
 ---
@@ -102,15 +102,14 @@ Dự án được chia module logic, tách biệt giao diện, dữ liệu và c
  ┃ ┃   ┣ 📜 TransactionForm.jsx  # Form điền thu/chi mới
  ┃ ┃   ┗ 📜 TransactionList.jsx  # Danh sách lịch sử giao dịch
  ┃ ┣ 📂 context                  # Quản lý State toàn cục (Global State)
- ┃ ┃ ┗ 📜 FinanceContext.jsx     # Tái tạo kho dữ liệu chung (Context + Reducer)
+ ┃ ┃ ┗ 📜 FinanceContext.jsx     # Tái tạo kho dữ liệu chung (Context + useState)
  ┃ ┣ 📂 utils                    # Các hàm tiện ích (Utility functions)
  ┃ ┃ ┗ 📜 storage.js             # Hàm tương tác với LocalStorage
  ┃ ┣ 📜 App.jsx                  # Lắp ghép các Components thành lưới hoàn chỉnh
  ┃ ┣ 📜 index.css                # File CSS nạp Tailwind & keyframes animation
  ┃ ┗ 📜 main.jsx                 # Entry point khởi chạy React
  ┣ 📜 package.json               # Cấu hình project & dependencies
- ┣ 📜 tailwind.config.js         # Tùy chỉnh màu sắc, theme cho Tailwind
- ┣ 📜 vite.config.js             # Cấu hình Vite
+ ┣ 📜 vite.config.js             # Cấu hình Vite & Tailwind CSS v4
  ┗ 📜 README.md                  # Tài liệu giới thiệu (File bạn đang đọc)
 ```
 
