@@ -3,29 +3,53 @@ import { STORAGE_KEYS, loadFromStorage, saveToStorage } from "../utils/storage";
 
 const FinanceContext = createContext();
 
+// ==========================================
+// CÁC HÀM TIỆN ÍCH (HELPER FUNCTIONS)
+// ==========================================
 
+/**
+ * Tạo một ID ngẫu nhiên cho danh mục hoặc giao dịch mới.
+ * Dùng thời gian hiện tại (Date.now) kết hợp số ngẫu nhiên (Math.random) để đảm bảo không trùng lặp.
+ */
 const generateId = () => {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 };
 
+/**
+ * Trích xuất chuỗi "Năm-Tháng" (VD: "2026-08") từ một đối tượng hoặc chuỗi ngày tháng.
+ * Giúp dễ dàng gom nhóm và lọc giao dịch theo từng tháng.
+ */
 const getMonthKey = (date) => {
   const d = new Date(date);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
 };
 
+/**
+ * Lấy chuỗi "Năm-Tháng" hiện tại theo thời gian thực của hệ thống.
+ */
 const getCurrentMonth = () => {
   const now = new Date();
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
 };
 
+/**
+ * Lấy chuỗi "Năm-Tháng" của tháng ngay trước đó.
+ * VD: Đầu vào "2026-08" -> Đầu ra "2026-07"
+ */
 const getPreviousMonth = (monthKey) => {
   const [year, month] = monthKey.split("-").map(Number);
+  // (month - 2) vì Date nhận index tháng từ 0-11.
   const d = new Date(year, month - 2, 1);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
 };
 
-
-
+// ==========================================
+// DỮ LIỆU MẪU (SEED DATA)
+// ==========================================
+/**
+ * Tạo dữ liệu mẫu ban đầu nếu ứng dụng được chạy lần đầu tiên.
+ * Chứa sẵn các danh mục cơ bản và một số giao dịch minh họa.
+ */
 const createSeedData = () => {
   const currentMonth = getCurrentMonth();
   const prevMonth = getPreviousMonth(currentMonth);
@@ -42,7 +66,7 @@ const createSeedData = () => {
   ];
 
   const transactions = [
-    // Current month transactions
+    // Lịch sử tháng hiện tại
     { id: generateId(), amount: 15000000, type: "income", categoryId: "cat_6", note: "Lương tháng " + curMon, date: new Date(curYear, curMon - 1, 5, 9, 0).toISOString() },
     { id: generateId(), amount: 850000, type: "expense", categoryId: "cat_1", note: "Đi ăn nhà hàng", date: new Date(curYear, curMon - 1, 7, 12, 30).toISOString() },
     { id: generateId(), amount: 200000, type: "expense", categoryId: "cat_2", note: "Grab đi làm", date: new Date(curYear, curMon - 1, 8, 8, 15).toISOString() },
@@ -52,7 +76,7 @@ const createSeedData = () => {
     { id: generateId(), amount: 500000, type: "expense", categoryId: "cat_1", note: "Mua thực phẩm tuần", date: new Date(curYear, curMon - 1, 16, 17, 0).toISOString() },
     { id: generateId(), amount: 2000000, type: "income", categoryId: "cat_6", note: "Freelance thiết kế", date: new Date(curYear, curMon - 1, 18, 14, 0).toISOString() },
 
-    // Previous month transactions
+    // Lịch sử tháng trước
     { id: generateId(), amount: 15000000, type: "income", categoryId: "cat_6", note: "Lương tháng " + prevMon, date: new Date(prevYear, prevMon - 1, 5, 9, 0).toISOString() },
     { id: generateId(), amount: 1200000, type: "expense", categoryId: "cat_1", note: "Ăn uống cả tháng", date: new Date(prevYear, prevMon - 1, 10, 12, 0).toISOString() },
     { id: generateId(), amount: 600000, type: "expense", categoryId: "cat_2", note: "Xăng xe + Grab", date: new Date(prevYear, prevMon - 1, 12, 8, 0).toISOString() },
@@ -65,14 +89,18 @@ const createSeedData = () => {
   return { categories, transactions, budget: 8000000 };
 };
 
+
+// ==========================================
+// PROVIDER CHÍNH (FINANCE PROVIDER)
+// ==========================================
 export const FinanceProvider = ({ children }) => {
-  // Pure function to initialize data once
+  // 1. LẤY DỮ LIỆU BAN ĐẦU TỪ LOCAL STORAGE (CHỈ CHẠY 1 LẦN KHI LOAD TRANG)
   const [initialData] = useState(() => {
     let cats = loadFromStorage(STORAGE_KEYS.CATEGORIES, null);
     let trans = loadFromStorage(STORAGE_KEYS.TRANSACTIONS, null);
     let bdg = loadFromStorage(STORAGE_KEYS.BUDGET, null);
 
-    // If no categories, assume first run and seed all data
+    // Nếu không có dữ liệu danh mục, giả định là người dùng mới vào lần đầu -> Nạp dữ liệu mẫu
     if (!cats || cats.length === 0) {
       const seed = createSeedData();
       cats = seed.categories;
@@ -80,7 +108,6 @@ export const FinanceProvider = ({ children }) => {
       bdg = seed.budget;
     }
 
-    // Safe fallbacks if only some data is missing
     return {
       categories: cats,
       transactions: trans || [],
@@ -88,13 +115,13 @@ export const FinanceProvider = ({ children }) => {
     };
   });
 
+  // 2. KHỞI TẠO STATE TOÀN CỤC
   const [categories, setCategories] = useState(initialData.categories);
   const [transactions, setTransactions] = useState(initialData.transactions);
   const [budgetTotal, setBudgetTotalState] = useState(initialData.budget);
-
   const [selectedMonth, setSelectedMonth] = useState(getCurrentMonth);
 
-  // Persist to localStorage
+  // 3. TỰ ĐỘNG LƯU VÀO LOCAL STORAGE MỖI KHI STATE THAY ĐỔI
   useEffect(() => {
     saveToStorage(STORAGE_KEYS.CATEGORIES, categories);
   }, [categories]);
@@ -107,31 +134,35 @@ export const FinanceProvider = ({ children }) => {
     saveToStorage(STORAGE_KEYS.BUDGET, budgetTotal);
   }, [budgetTotal]);
 
-  // Filtered transactions for selected month
+  // 4. CÁC HÀM TÍNH TOÁN DỮ LIỆU (COMPUTED VALUES) - DÙNG USEMEMO ĐỂ TỐI ƯU HIỆU NĂNG
+  
+  // Lọc ra các giao dịch chỉ thuộc về tháng đang được chọn
   const filteredTransactions = useMemo(() => {
     return transactions
       .filter((t) => getMonthKey(t.date) === selectedMonth)
-      .sort((a, b) => new Date(b.date) - new Date(a.date));
+      .sort((a, b) => new Date(b.date) - new Date(a.date)); // Sắp xếp mới nhất lên đầu
   }, [transactions, selectedMonth]);
 
-  // Computed totals
+  // Tổng thu nhập của tháng được chọn
   const totalIncome = useMemo(() => {
     return filteredTransactions
       .filter((t) => t.type === "income")
       .reduce((sum, t) => sum + t.amount, 0);
   }, [filteredTransactions]);
 
+  // Tổng chi tiêu của tháng được chọn
   const totalExpense = useMemo(() => {
     return filteredTransactions
       .filter((t) => t.type === "expense")
       .reduce((sum, t) => sum + t.amount, 0);
   }, [filteredTransactions]);
 
+  // Số dư = Tổng Thu - Tổng Chi
   const balance = useMemo(() => {
     return totalIncome - totalExpense;
   }, [totalIncome, totalExpense]);
 
-  // Category spending map for selected month
+  // Nhóm tổng tiền chi tiêu theo từng danh mục (để vẽ thanh Progress Bar)
   const categorySpending = useMemo(() => {
     const map = {};
     filteredTransactions
@@ -142,14 +173,18 @@ export const FinanceProvider = ({ children }) => {
     return map;
   }, [filteredTransactions]);
 
-  // Get all unique months from transactions
+  // Lấy ra danh sách các tháng có phát sinh giao dịch (để đưa vào dropdown chọn tháng)
   const availableMonths = useMemo(() => {
     const months = new Set(transactions.map((t) => getMonthKey(t.date)));
-    months.add(getCurrentMonth());
+    months.add(getCurrentMonth()); // Luôn hiển thị tháng hiện tại dù chưa có giao dịch
     return Array.from(months).sort().reverse();
   }, [transactions]);
 
-  // Transaction CRUD
+  // ==========================================
+  // CÁC HÀM XỬ LÝ SỰ KIỆN (ACTIONS)
+  // ==========================================
+
+  // Thêm một giao dịch mới
   const addTransaction = useCallback((data) => {
     const newTransaction = {
       id: generateId(),
@@ -162,11 +197,12 @@ export const FinanceProvider = ({ children }) => {
     setTransactions((prev) => [newTransaction, ...prev]);
   }, []);
 
+  // Xóa một giao dịch
   const deleteTransaction = useCallback((id) => {
     setTransactions((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
-  // Category CRUD
+  // Thêm một danh mục mới
   const addCategory = useCallback((name, limit) => {
     const newCategory = {
       id: generateId(),
@@ -176,6 +212,7 @@ export const FinanceProvider = ({ children }) => {
     setCategories((prev) => [...prev, newCategory]);
   }, []);
 
+  // Cập nhật thông tin danh mục (đổi tên, đổi hạn mức)
   const updateCategory = useCallback((id, name, limit) => {
     setCategories((prev) =>
       prev.map((c) =>
@@ -186,16 +223,23 @@ export const FinanceProvider = ({ children }) => {
     );
   }, []);
 
+  /**
+   * SMART DELETE LOGIC (Xóa thông minh)
+   * Thay vì xóa vĩnh viễn (Cascade delete) làm mất dữ liệu thống kê của các tháng trước, 
+   * hệ thống sẽ kiểm tra xem danh mục này ĐÃ TỪNG CÓ giao dịch nào chưa.
+   * Nếu có -> Chuyển sang trạng thái "isArchived = true" (Soft delete) để ẩn đi ở hiện tại nhưng giữ lại lịch sử cũ.
+   * Nếu chưa -> Xóa vĩnh viễn khỏi Database.
+   */
   const deleteCategory = useCallback(
     (id) => {
       const hasHistory = transactions.some((t) => t.categoryId === id);
       
       setCategories((prev) => {
         if (!hasHistory) {
-          // Xóa vĩnh viễn nếu chưa từng có giao dịch nào
+          // Xóa vĩnh viễn vì chưa từng phát sinh giao dịch
           return prev.filter((c) => c.id !== id);
         }
-        // Soft delete (ẩn đi) nếu đã có lịch sử để giữ lại số liệu các tháng trước
+        // Xóa mềm (Archived) để bảo lưu dữ liệu báo cáo tháng cũ
         return prev.map((c) => (c.id === id ? { ...c, isArchived: true } : c));
       });
       return { success: true };
@@ -203,17 +247,19 @@ export const FinanceProvider = ({ children }) => {
     [transactions]
   );
 
+  // Xóa sạch mọi giao dịch của một danh mục TRONG MỘT THÁNG CỤ THỂ
   const clearCategoryMonthData = useCallback((categoryId, monthKey) => {
     setTransactions((prev) => 
       prev.filter((t) => !(t.categoryId === categoryId && getMonthKey(t.date) === monthKey))
     );
   }, []);
 
+  // Cập nhật tổng ngân sách của tháng
   const setBudgetTotal = useCallback((amount) => {
     setBudgetTotalState(Math.abs(Number(amount)) || 0);
   }, []);
 
-  // Get spending data for a specific month (for summary table)
+  // Lấy chi tiết chi tiêu của một tháng bất kỳ (dùng cho bảng thống kê SummaryTable)
   const getMonthSpending = useCallback(
     (monthKey) => {
       const monthTx = transactions.filter(
@@ -230,6 +276,7 @@ export const FinanceProvider = ({ children }) => {
     [transactions]
   );
 
+  // Lấy tổng thu nhập của một tháng bất kỳ (dùng cho bảng thống kê SummaryTable)
   const getMonthIncome = useCallback(
     (monthKey) => {
       return transactions
@@ -239,6 +286,7 @@ export const FinanceProvider = ({ children }) => {
     [transactions]
   );
 
+  // Đóng gói tất cả state và actions vào biến value để truyền xuống các Component con
   const value = useMemo(
     () => ({
       categories,
@@ -285,10 +333,16 @@ export const FinanceProvider = ({ children }) => {
   );
 
   return (
-    <FinanceContext.Provider value={value}>{children}</FinanceContext.Provider>
+    <FinanceContext.Provider value={value}>
+      {children}
+    </FinanceContext.Provider>
   );
 };
 
+/**
+ * Custom Hook giúp các Component con dễ dàng truy xuất dữ liệu từ FinanceContext.
+ * Ném lỗi nếu dùng hook này ở ngoài phạm vi của FinanceProvider.
+ */
 export const useFinance = () => {
   const context = useContext(FinanceContext);
   if (!context) {

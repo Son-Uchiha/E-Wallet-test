@@ -1,6 +1,9 @@
 import { useMemo } from "react";
 import { useFinance, getPreviousMonth } from "../../context/FinanceContext";
 
+/**
+ * Hàm hỗ trợ định dạng số tiền (Ví dụ: 1000000 -> "1.000.000₫")
+ */
 const formatCurrency = (amount) => {
   return new Intl.NumberFormat("vi-VN").format(amount) + "₫";
 };
@@ -10,32 +13,54 @@ const MONTH_NAMES = [
   "Tháng 7", "Tháng 8", "Tháng 9", "Tháng 10", "Tháng 11", "Tháng 12",
 ];
 
+/**
+ * Hàm chuyển đổi chuỗi "2026-08" thành "Tháng 8/2026"
+ */
 const formatMonthLabel = (monthKey) => {
   const [year, month] = monthKey.split("-").map(Number);
   return `${MONTH_NAMES[month - 1]}/${year}`;
 };
 
+/**
+ * Component SummaryTable - Bảng Báo Cáo Tổng Hợp
+ * So sánh biến động chi tiêu và thu nhập giữa tháng hiện tại và tháng trước đó.
+ */
 const SummaryTable = () => {
+  // Lấy các dữ liệu và hàm cần thiết từ Context
   const { categories, selectedMonth, getMonthSpending, getMonthIncome } = useFinance();
 
+  // Tính toán Tháng So Sánh (Tháng liền kề trước đó). Dùng useMemo để không phải tính lại liên tục.
   const compareMonth = useMemo(() => getPreviousMonth(selectedMonth), [selectedMonth]);
 
+  // Lấy dữ liệu chi tiêu và thu nhập của Tháng Hiện Tại (currentData) và Tháng Trước (prevData)
   const currentData = useMemo(() => getMonthSpending(selectedMonth), [getMonthSpending, selectedMonth]);
   const prevData = useMemo(() => getMonthSpending(compareMonth), [getMonthSpending, compareMonth]);
+  
   const currentIncome = useMemo(() => getMonthIncome(selectedMonth), [getMonthIncome, selectedMonth]);
   const prevIncome = useMemo(() => getMonthIncome(compareMonth), [getMonthIncome, compareMonth]);
 
+  /**
+   * Component phụ (Sub-component) dùng để render Huy Hiệu (Badge) Biến Động (Tăng/Giảm)
+   * Tách ra nhỏ như thế này giúp code bảng bên dưới gọn gàng hơn.
+   */
   const DiffBadge = ({ current, previous, incomeMode = false }) => {
     const diff = current - previous;
+    
+    // Nếu chi tiêu/thu nhập không thay đổi (bằng nhau)
     if (diff === 0) return <span className="text-text-dim font-medium">—</span>;
 
     const isPositive = diff > 0;
+    
+    // Xác định màu sắc tùy theo logic:
+    // Thu nhập (incomeMode): Tăng (Positive) = Tốt (Màu xanh), Giảm = Xấu (Màu đỏ)
+    // Chi tiêu (!incomeMode): Tăng = Xấu (Màu đỏ), Giảm = Tốt (Màu xanh)
     const colorClass = incomeMode
       ? isPositive ? "text-income bg-income-bg" : "text-expense bg-expense-bg"
       : isPositive ? "text-expense bg-expense-bg" : "text-income bg-income-bg";
 
     return (
       <span className={`inline-flex items-center gap-1 text-xs font-black px-2.5 py-1 rounded-full ${colorClass}`}>
+        {/* Render Icon Mũi tên Lên / Xuống tương ứng */}
         {isPositive ? (
           <svg className="w-3 h-3 stroke-[3]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 10.5L12 3m0 0l7.5 7.5M12 3v18" />
@@ -52,6 +77,7 @@ const SummaryTable = () => {
 
   return (
     <div className="card-premium p-6 sm:p-8">
+      {/* Khối Tiêu đề */}
       <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6 mb-8">
         <div className="w-12 h-12 rounded-2xl bg-primary-bg flex items-center justify-center shrink-0">
           <svg className="w-6 h-6 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
@@ -66,8 +92,11 @@ const SummaryTable = () => {
         </div>
       </div>
 
+      {/* Bảng Dữ liệu */}
       <div className="overflow-x-auto rounded-2xl border border-border/50 shadow-sm">
         <table className="w-full text-sm text-left">
+          
+          {/* Header Bảng (Tên các cột) */}
           <thead className="bg-surface-alt text-text-secondary uppercase text-[11px] font-extrabold tracking-wider">
             <tr>
               <th className="py-4 px-5 rounded-tl-2xl">Danh mục</th>
@@ -76,14 +105,18 @@ const SummaryTable = () => {
               <th className="py-4 px-5 text-right rounded-tr-2xl">Biến động</th>
             </tr>
           </thead>
+          
+          {/* Body Bảng (Nội dung) */}
           <tbody className="divide-y divide-border/50">
-            {/* Income row (always first if exists) */}
+            
+            {/* Dòng Tổng Thu Nhập (Chỉ hiển thị nếu có thu nhập trong 1 trong 2 tháng) */}
             {(currentIncome > 0 || prevIncome > 0) && (
               <tr className="bg-income-bg/30 hover:bg-income-bg/60 transition-colors">
                 <td className="py-4 px-5 font-bold text-income flex items-center gap-2">
                   <div className="w-2 h-2 rounded-full bg-income"></div>
                   Tổng Thu Nhập
                 </td>
+                {/* tabular-nums giúp các chữ số có độ rộng bằng nhau (monospaced numbers), thẳng hàng đẹp hơn */}
                 <td className="py-4 px-5 text-right font-medium text-text-muted tabular-nums">
                   {formatCurrency(prevIncome)}
                 </td>
@@ -91,23 +124,23 @@ const SummaryTable = () => {
                   {formatCurrency(currentIncome)}
                 </td>
                 <td className="py-4 px-5 text-right">
+                  {/* Sử dụng Component DiffBadge để render huy hiệu tăng giảm, incomeMode = true */}
                   <DiffBadge current={currentIncome} previous={prevIncome} incomeMode />
                 </td>
               </tr>
             )}
 
-            {/* Categories */}
+            {/* Render các dòng Danh mục Chi tiêu */}
             {categories.map((cat) => {
+              // Lấy số tiền đã tiêu của danh mục này trong tháng Hiện Tại và tháng Trước
               const cur = currentData.spending[cat.id] || 0;
               const prev = prevData.spending[cat.id] || 0;
 
+              // Nếu cả 2 tháng đều không phát sinh chi tiêu cho danh mục này, ẩn luôn khỏi bảng báo cáo
               if (cur === 0 && prev === 0) return null;
 
               return (
-                <tr
-                  key={cat.id}
-                  className="bg-white hover:bg-surface-alt/50 transition-colors group"
-                >
+                <tr key={cat.id} className="bg-white hover:bg-surface-alt/50 transition-colors group">
                   <td className="py-4 px-5 font-bold text-text">{cat.name}</td>
                   <td className="py-4 px-5 text-right font-medium text-text-muted tabular-nums group-hover:text-text-secondary transition-colors">
                     {formatCurrency(prev)}
@@ -122,7 +155,7 @@ const SummaryTable = () => {
               );
             })}
 
-            {/* Total row */}
+            {/* Dòng Cuối cùng: Tổng Chi Tiêu Của Tháng */}
             <tr className="bg-surface-alt border-t-2 border-border/80">
               <td className="py-5 px-5 font-black text-text uppercase tracking-wide rounded-bl-2xl">Tổng Chi Tiêu</td>
               <td className="py-5 px-5 text-right font-bold text-text-muted tabular-nums">
@@ -135,6 +168,7 @@ const SummaryTable = () => {
                 <DiffBadge current={currentData.total} previous={prevData.total} />
               </td>
             </tr>
+            
           </tbody>
         </table>
       </div>
